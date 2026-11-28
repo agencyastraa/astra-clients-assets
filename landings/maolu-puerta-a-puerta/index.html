@@ -128,7 +128,7 @@ body.ready .city:nth-child(1){animation-delay:.7s}body.ready .city:nth-child(2){
 .scene{position:absolute;inset:0;perspective:70em;perspective-origin:50% 38%}
 .tiltr,.rig,.cin,.ctn,.ef,.dr,.cub{transform-style:preserve-3d}
 .tiltr{position:absolute;left:46%;top:50%;width:0;height:0;will-change:transform}
-.rig{animation:idle 9s ease-in-out infinite}
+.rig{transform:rotateX(-13deg) rotateY(-37deg);animation:idle 9s ease-in-out infinite}
 @keyframes idle{0%,100%{transform:rotateX(-13deg) rotateY(-37deg)}50%{transform:translateY(-.7em) rotateX(-10deg) rotateY(-27deg)}}
 .cin{transform:translate3d(22em,-7em,0);transition:transform 1.6s var(--ease) .45s}
 body.ready .cin{transform:none}
@@ -647,11 +647,12 @@ footer{background:linear-gradient(180deg,#0A1B2D,#06111D)}
 @media(min-width:1800px) and (min-aspect-ratio:5/4){:root{--z:1.26}}
 @media(min-width:2300px) and (min-aspect-ratio:5/4){:root{--z:1.5}}
 .wrap,.qz-card{zoom:var(--z)}
-@media(prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;animation-delay:0s!important}
-  html{scroll-behavior:auto}
-  [data-r],.w>span,.yn li{opacity:1;transform:none}
-}
+/* La página no apaga sus animaciones cuando el sistema tiene los efectos desactivados (decisión del 27 nov 2026) */
+/* brillo que recorre el contenedor */
+.sf,.tp{overflow:hidden}
+.sf:after,.tp:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.42) 50%,rgba(255,255,255,0) 58%);background-size:260% 100%;background-repeat:no-repeat;animation:sheen 6s ease-in-out infinite;pointer-events:none}
+.tp:after{animation-delay:.35s;opacity:.7}
+@keyframes sheen{0%,58%{background-position:130% 0}100%{background-position:-70% 0}}
 </style>
 </head>
 <body>
@@ -1084,7 +1085,7 @@ var CONFIG = {
 <script>
 (function(){
 'use strict';
-var RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+var RM = false; /* ver nota en los estilos: las animaciones corren siempre */
 var $ = function(s,c){return (c||document).querySelector(s)}, $$ = function(s,c){return [].slice.call((c||document).querySelectorAll(s))};
 function clamp(v,a,b){return v<a?a:v>b?b:v}
 function fmt(n,d){return n.toFixed(d).replace('.',',')}
