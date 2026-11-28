@@ -648,11 +648,12 @@ footer{background:linear-gradient(180deg,#0A1B2D,#06111D)}
 @media(min-width:2300px) and (min-aspect-ratio:5/4){:root{--z:1.5}}
 .wrap,.qz-card{zoom:var(--z)}
 /* La página no apaga sus animaciones cuando el sistema tiene los efectos desactivados (decisión del 27 nov 2026) */
-/* brillo que recorre el contenedor */
-.sf,.tp{overflow:hidden}
-.sf:after,.tp:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.42) 50%,rgba(255,255,255,0) 58%);background-size:260% 100%;background-repeat:no-repeat;animation:sheen 6s ease-in-out infinite;pointer-events:none}
-.tp:after{animation-delay:.35s;opacity:.7}
-@keyframes sheen{0%,58%{background-position:130% 0}100%{background-position:-70% 0}}
+/* brillo que recorre el contenedor: solo en computadora y movido con transform (no redibuja) */
+@media(hover:hover) and (min-width:1000px){
+  .sf{overflow:hidden}
+  .sf:after{content:"";position:absolute;top:0;bottom:0;left:0;width:42%;background:linear-gradient(105deg,rgba(255,255,255,0) 8%,rgba(255,255,255,.4) 50%,rgba(255,255,255,0) 92%);transform:translateX(-130%);animation:sheen 6s ease-in-out infinite;pointer-events:none}
+}
+@keyframes sheen{0%,58%{transform:translateX(-130%)}100%{transform:translateX(360%)}}
 </style>
 </head>
 <body>
