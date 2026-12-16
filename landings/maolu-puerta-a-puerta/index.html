@@ -1005,36 +1005,10 @@ footer{background:linear-gradient(180deg,#0A1B2D,#06111D)}
       <fieldset data-k="producto">
         <span class="stp"></span>
         <h3>¿Qué quieres traer de China?</h3>
-        <p class="hint">Con una línea basta.</p>
+        <p class="hint">Con una línea basta. Por puerta a puerta no llevamos químicos, baterías en gran volumen ni vehículos con motor.</p>
         <div class="g"><textarea id="producto" name="producto" rows="3" placeholder="Ejemplo: 40 cajas de repuestos para mi taller" aria-label="Qué quieres traer"></textarea></div>
         <div class="msg">Cuéntanos qué producto es.</div>
         <button type="button" class="btn next" data-next>Continuar <svg><use href="#arr"/></svg></button>
-      </fieldset>
-
-      <fieldset data-k="tipo">
-        <span class="stp"></span>
-        <h3>¿Tu carga incluye algo de esto?</h3>
-        <div class="opts">
-          <label><input type="radio" name="tipo" value="Ninguno"><span>Nada de esto</span></label>
-          <label><input type="radio" name="tipo" value="Químicos"><span>Químicos</span></label>
-          <label><input type="radio" name="tipo" value="Baterías en volumen"><span>Baterías en gran volumen</span></label>
-          <label><input type="radio" name="tipo" value="Vehículos con motor"><span>Vehículos con motor</span></label>
-        </div>
-        <div class="alert" id="alertTipo">Ese tipo de carga no viaja por puerta a puerta. Igual puedes seguir y te decimos qué alternativa hay para tu caso.</div>
-        <div class="msg">Elige una opción.</div>
-        <button type="button" class="btn next" data-next hidden>Continuar <svg><use href="#arr"/></svg></button>
-      </fieldset>
-
-      <fieldset data-k="proveedor">
-        <span class="stp"></span>
-        <h3>¿Ya tienes proveedor en China?</h3>
-        <div class="opts">
-          <label><input type="radio" name="proveedor" value="Ya compré"><span>Sí, ya compré</span></label>
-          <label><input type="radio" name="proveedor" value="Negociando"><span>Sí, estoy negociando</span></label>
-          <label><input type="radio" name="proveedor" value="Sin proveedor"><span>Todavía no</span></label>
-        </div>
-        <div class="msg">Elige una opción.</div>
-        <button type="button" class="btn next" data-next hidden>Continuar <svg><use href="#arr"/></svg></button>
       </fieldset>
 
       <fieldset data-k="volumen">
@@ -1070,7 +1044,6 @@ footer{background:linear-gradient(180deg,#0A1B2D,#06111D)}
         <h3>¿A dónde te enviamos la cotización?</h3>
         <div class="g" data-f="nombre"><label for="nombre">Nombre y apellido</label><input id="nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre"><div class="msg">Escribe tu nombre.</div></div>
         <div class="g" data-f="whatsapp"><label for="whatsapp">WhatsApp</label><input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="0414 123 4567"><div class="msg">Revisa el número, le faltan dígitos.</div></div>
-        <div class="g" data-f="correo"><label for="correo">Correo</label><input id="correo" name="correo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com"><div class="msg">Revisa el correo.</div></div>
         <button type="submit" class="btn next" id="send">Pedir mi cotización</button>
         <p class="legal">Usamos tus datos solo para enviarte la cotización y darte seguimiento.</p>
       </fieldset>
@@ -1288,16 +1261,15 @@ $$('.fq-q').forEach(function(q){q.addEventListener('click',function(){var f=q.pa
   var N=sets.length;sets.forEach(function(f,i){$('.stp',f).textContent=(i+1)+' de '+N});
   function val(n){var e=form.elements[n];if(!e)return '';if(e.length&&e[0]&&e[0].type==='radio'){for(var i=0;i<e.length;i++)if(e[i].checked)return e[i].value;return ''}return (e.value||'').trim()}
   function setRadio(n,v){var r=$('input[name="'+n+'"][value="'+v+'"]',form);if(r)r.checked=true}
-  var F={nombre:function(){return val('nombre').length>=3},whatsapp:function(){return val('whatsapp').replace(/\D/g,'').length>=10},correo:function(){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('correo'))}};
+  var F={nombre:function(){return val('nombre').length>=3},whatsapp:function(){return val('whatsapp').replace(/\D/g,'').length>=10}};
   function valid(k){
     if(k==='ciudad')return val('ciudad')!==''&&(val('ciudad')!=='Otra'||val('ciudad_otra').length>=3);
     if(k==='producto')return val('producto').length>=3;
-    if(k==='contacto')return F.nombre()&&F.whatsapp()&&F.correo();
+    if(k==='contacto')return F.nombre()&&F.whatsapp();
     return val(k)!=='';
   }
   function sync(){
     var o=val('ciudad')==='Otra';$('#gOtra').hidden=!o;$('#alertCiudad').classList.toggle('show',o);
-    $('#alertTipo').classList.toggle('show',val('tipo')!==''&&val('tipo')!=='Ninguno');
   }
   function show(i,rev){
     sets[cur].classList.remove('act');cur=i;var f=sets[cur],k=f.dataset.k;f.classList.toggle('rev',!!rev);f.classList.remove('err');f.classList.add('act');
@@ -1331,7 +1303,6 @@ $$('.fq-q').forEach(function(q){q.addEventListener('click',function(){var f=q.pa
   form.addEventListener('change',function(e){
     if(e.target.type!=='radio')return;var k=sets[cur].dataset.k,f=sets[cur],nb=$('[data-next]',f);sync();
     if(k==='ciudad'&&e.target.value==='Otra'){nb.hidden=false;setTimeout(function(){$('#ciudad_otra').focus()},60);return}
-    if(k==='tipo'&&e.target.value!=='Ninguno'){nb.hidden=false;return}
     setTimeout(next,280);
   });
   form.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'&&cur<N-1){e.preventDefault();next()}});
@@ -1343,11 +1314,10 @@ $$('.fq-q').forEach(function(q){q.addEventListener('click',function(){var f=q.pa
 
   function qs(){var o={};location.search.replace(/^\?/,'').split('&').forEach(function(p){if(!p)return;var kv=p.split('=');try{o[decodeURIComponent(kv[0])]=decodeURIComponent((kv[1]||'').replace(/\+/g,' '))}catch(e){}});return o}
   function grade(d){
-    if(d.carga_restringida!=='Ninguno')return 'Revisar: carga restringida';
     if(d.zona==='Otra ciudad'&&(d.volumen==='Menos de 0,5 m³'||d.volumen==='0,5 a 1 m³'))return 'Revisar: fuera de zona con poco volumen';
+    if(d.volumen==='Menos de 0,5 m³')return 'Revisar: menos de 0,5 m³';
     if(d.cuando==='Solo averiguando')return 'Frío: averiguando';
-    if(d.proveedor==='Ya compré'&&(d.cuando==='Ya está lista'||d.cuando==='En menos de 30 días'))return 'Caliente: carga lista';
-    if(d.proveedor==='Sin proveedor')return 'Tibio: necesita proveedor';
+    if(d.cuando==='Ya está lista'||d.cuando==='En menos de 30 días')return 'Caliente: carga lista';
     return 'Tibio: en proceso';
   }
   form.addEventListener('submit',function(e){
@@ -1355,7 +1325,7 @@ $$('.fq-q').forEach(function(q){q.addEventListener('click',function(){var f=q.pa
     if(cur<N-1){next();return}
     var f=sets[cur];if(!valid('contacto')){$$('[data-f]',f).forEach(function(g){g.classList.toggle('err',!F[g.dataset.f]())});return}
     if(val('empresa_web'))return;
-    var q=qs(),otra=val('ciudad')==='Otra',d={fecha:new Date().toLocaleString('es-VE',{timeZone:'America/Caracas'}),nombre:val('nombre'),whatsapp:val('whatsapp'),correo:val('correo'),producto:val('producto'),carga_restringida:val('tipo'),proveedor:val('proveedor'),volumen:val('volumen'),volumen_calculado:volUsed?fmt(window.__vol||0,2):'',ciudad:otra?val('ciudad_otra'):val('ciudad'),zona:otra?'Otra ciudad':'Entrega directa',cuando:val('cuando'),utm_source:q.utm_source||'',utm_medium:q.utm_medium||'',utm_campaign:q.utm_campaign||'',utm_content:q.utm_content||'',utm_term:q.utm_term||'',fbclid:q.fbclid||'',pagina:location.href.split('?')[0],dispositivo:/Mobi|Android|iPhone/i.test(navigator.userAgent)?'Teléfono':'Computadora'};
+    var q=qs(),otra=val('ciudad')==='Otra',d={fecha:new Date().toLocaleString('es-VE',{timeZone:'America/Caracas'}),nombre:val('nombre'),whatsapp:val('whatsapp'),correo:'',producto:val('producto'),carga_restringida:'',proveedor:'',volumen:val('volumen'),volumen_calculado:volUsed?fmt(window.__vol||0,2):'',ciudad:otra?val('ciudad_otra'):val('ciudad'),zona:otra?'Otra ciudad':'Entrega directa',cuando:val('cuando'),utm_source:q.utm_source||'',utm_medium:q.utm_medium||'',utm_campaign:q.utm_campaign||'',utm_content:q.utm_content||'',utm_term:q.utm_term||'',fbclid:q.fbclid||'',pagina:location.href.split('?')[0],dispositivo:/Mobi|Android|iPhone/i.test(navigator.userAgent)?'Teléfono':'Computadora'};
     d.calificacion=grade(d);
     var btn=$('#send');btn.disabled=true;btn.textContent='Enviando…';
     try{localStorage.setItem('maolu_lead',JSON.stringify(d))}catch(err){}
