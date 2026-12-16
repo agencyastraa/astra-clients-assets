@@ -1062,8 +1062,8 @@ footer{background:linear-gradient(180deg,#0A1B2D,#06111D)}
 /* ============ CONFIGURACIÓN ============ */
 var CONFIG = {
   ENDPOINT: "https://script.google.com/macros/s/AKfycbxQnVXGuBuKd1s67ueu5QHmy0FtFqjMUl_mXd9ZmMlTMxMNksPZ3LKO2mgh76qB96Zq/exec",   // URL de la aplicación web de Google Apps Script que guarda en la hoja
-  WHATSAPP: "",   // número con código de país, solo dígitos. Ejemplo: 584141234567
-  PIXEL_ID: ""    // identificador del pixel de Meta
+  WHATSAPP: "8618588482606",   // número con código de país, solo dígitos. Ejemplo: 584141234567
+  PIXEL_ID: "1191824680476603"    // identificador del pixel de Meta
 };
 </script>
 <script>
@@ -1080,6 +1080,7 @@ if(CONFIG.PIXEL_ID){
   fbq('init',CONFIG.PIXEL_ID);fbq('track','PageView');
 }
 function track(ev,p){try{if(window.fbq)fbq('track',ev,p||{})}catch(e){}}
+function trackC(ev,p){try{if(window.fbq)fbq('trackCustom',ev,p||{})}catch(e){}}
 
 /* imágenes repetidas: se copian de la primera aparición */
 $$('img[data-from]').forEach(function(i){var o=$('img[data-img="'+i.dataset.from+'"]');if(o)i.src=o.src});
@@ -1252,7 +1253,7 @@ $$('.fq-q').forEach(function(q){q.addEventListener('click',function(){var f=q.pa
     txt.textContent=v<.5?'Es un envío pequeño. Los paquetes pequeños se entregan en Valencia, Caracas y Maracay.':v<1.2?'Un poco menos que el envío promedio.':v<=1.8?'Justo lo que ocupa un envío promedio.':v<=3?'Más que el envío promedio, y dentro de lo habitual.':'Es un envío grande. Lo revisamos contigo en la cotización.';
     window.__vol=v;
   }
-  [L,W,H,Q].forEach(function(i){i.addEventListener('input',upd)});upd();
+  var vc=false;[L,W,H,Q].forEach(function(i){i.addEventListener('input',function(){upd();if(!vc){vc=true;track('ViewContent',{content_name:'Calculadora de volumen',content_category:'calculadora'})}})});upd();
 })();
 
 /* ============ FORMULARIO ============ */
@@ -1280,6 +1281,7 @@ $$('.fq-q').forEach(function(q){q.addEventListener('click',function(){var f=q.pa
   function next(){
     var f=sets[cur],k=f.dataset.k;
     if(!valid(k)){f.classList.add('err');if(k==='contacto')$$('[data-f]',f).forEach(function(g){g.classList.toggle('err',!F[g.dataset.f]())});return}
+    trackC('PasoFormulario',{paso:k,numero:cur+1,valor:k==='producto'||k==='contacto'?'':val(k)});
     if(cur<N-1)show(cur+1);
   }
   function open(pre,src){
@@ -1333,10 +1335,19 @@ $$('.fq-q').forEach(function(q){q.addEventListener('click',function(){var f=q.pa
       sent=true;sets[cur].classList.remove('act');back.disabled=true;bar.style.transform='scaleX(1)';doneEl.classList.add('act');body.scrollTop=0;
       $('#doneT').textContent='Listo, '+d.nombre.split(' ')[0]+'. Recibimos tus datos.';
       track('Lead',{content_name:'Cotización puerta a puerta',content_category:d.calificacion});
+      if(/^(Caliente|Tibio)/.test(d.calificacion))trackC('LeadCalificado',{calificacion:d.calificacion,volumen:d.volumen,zona:d.zona});
       if(CONFIG.WHATSAPP){
-        var m='Hola, soy '+d.nombre+'. Acabo de llenar el formulario de puerta a puerta.\n\nQuiero traer: '+d.producto+'\nVolumen: '+d.volumen+'\nEntrega en: '+d.ciudad+'\nMi carga: '+d.cuando.toLowerCase(),w=$('#waBtn');
-        w.href='https://wa.me/'+CONFIG.WHATSAPP.replace(/\D/g,'')+'?text='+encodeURIComponent(m);w.hidden=false;w.addEventListener('click',function(){track('Contact')});
-        $('#doneP').textContent='Falta un paso: escríbenos por WhatsApp para enviarte la cotización. El mensaje ya va con tus datos.';
+        var m='Hola Raúl, soy '+d.nombre+'. Acabo de llenar el formulario de puerta a puerta.\n\n'+
+          '¿Qué quiero traer? '+d.producto+'\n'+
+          '¿Cuánto espacio ocupa? '+d.volumen+(d.volumen_calculado?' (calculé '+d.volumen_calculado+' m³)':'')+'\n'+
+          '¿Dónde recibo? '+d.ciudad+'\n'+
+          '¿Cuándo está lista? '+d.cuando+'\n'+
+          'Mi WhatsApp: '+d.whatsapp,
+          w=$('#waBtn'),link='https://wa.me/'+CONFIG.WHATSAPP.replace(/\D/g,'')+'?text='+encodeURIComponent(m),went=false;
+        var contact=function(){if(went)return;went=true;track('Contact',{content_name:'WhatsApp Raúl',content_category:d.calificacion})};
+        w.href=link;w.hidden=false;w.addEventListener('click',contact);
+        $('#doneP').textContent='Te llevamos a WhatsApp con Raúl para enviarte la cotización. El mensaje ya va con tus respuestas. Si no se abre, toca el botón.';
+        setTimeout(function(){if(went)return;contact();setTimeout(function(){location.href=link},350)},1800);
       }
     };
     if(!CONFIG.ENDPOINT){setTimeout(finish,500);return}
